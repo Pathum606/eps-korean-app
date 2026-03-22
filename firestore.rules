@@ -1,0 +1,91 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+    
+    function isAdmin() {
+      return isAuthenticated() && 
+        (exists(/databases/$(database)/documents/admins/$(request.auth.uid)) || 
+         (request.auth.token.email == "imanthapathum48@gmail.com" && request.auth.token.email_verified == true));
+    }
+
+    function isValidLetter(data) {
+      return data.char is string && data.char.size() > 0 && data.char.size() < 10 &&
+             data.romanization is string && data.romanization.size() < 50 &&
+             data.sinhala is string && data.sinhala.size() < 100 &&
+             data.category in ['consonant', 'vowel', 'syllable'];
+    }
+
+    function isValidWord(data) {
+      return data.korean is string && data.korean.size() > 0 && data.korean.size() < 100 &&
+             data.sinhala is string && data.sinhala.size() > 0 && data.sinhala.size() < 200 &&
+             data.pronunciation is string && data.pronunciation.size() < 200;
+    }
+
+    function isValidProgress(data) {
+      return data.userId == request.auth.uid &&
+             data.completedLetters is list &&
+             data.completedWords is list &&
+             data.quizScores is list;
+    }
+
+    function isValidQuizQuestion(data) {
+      return data.question is string && data.question.size() > 0 &&
+             data.options is list && data.options.size() == 4 &&
+             data.correctAnswer is string;
+    }
+
+    function isValidReview(data) {
+      return data.rating is number && data.rating >= 1 && data.rating <= 5 &&
+             data.comment is string && data.comment.size() > 0 && data.comment.size() < 1000 &&
+             data.date is string && data.date.size() > 0;
+    }
+
+    // Hangul Letters
+    match /hangul_letters/{letterId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidLetter(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Words
+    match /words/{wordId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidWord(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Quiz Questions
+    match /quiz_questions/{questionId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidQuizQuestion(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // User Progress
+    match /user_progress/{userId} {
+      allow read: if isOwner(userId);
+      allow create, update: if isOwner(userId) && isValidProgress(request.resource.data);
+    }
+
+    // Admins
+    match /admins/{adminId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    // Reviews
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isValidReview(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

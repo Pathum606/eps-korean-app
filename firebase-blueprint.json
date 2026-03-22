@@ -1,0 +1,86 @@
+{
+  "entities": {
+    "HangulLetter": {
+      "title": "Hangul Letter",
+      "description": "A Korean consonant or vowel with Sinhala meaning.",
+      "type": "object",
+      "properties": {
+        "char": { "type": "string" },
+        "romanization": { "type": "string" },
+        "sinhala": { "type": "string" },
+        "category": { "type": "string", "enum": ["consonant", "vowel", "syllable"] },
+        "audioUrl": { "type": "string" }
+      },
+      "required": ["char", "romanization", "sinhala", "category"]
+    },
+    "Word": {
+      "title": "Word",
+      "description": "A Korean word with Sinhala meaning.",
+      "type": "object",
+      "properties": {
+        "korean": { "type": "string" },
+        "sinhala": { "type": "string" },
+        "pronunciation": { "type": "string" },
+        "category": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "isTypingWord": { "type": "boolean" }
+      },
+      "required": ["korean", "sinhala", "pronunciation"]
+    },
+    "QuizQuestion": {
+      "title": "Quiz Question",
+      "description": "MCQ for Korean letters.",
+      "type": "object",
+      "properties": {
+        "letterId": { "type": "string" },
+        "question": { "type": "string" },
+        "options": { "type": "array", "items": { "type": "string" } },
+        "correctAnswer": { "type": "string" }
+      },
+      "required": ["question", "options", "correctAnswer"]
+    },
+    "UserProgress": {
+      "title": "User Progress",
+      "description": "Tracking user's learning progress.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "completedLetters": { "type": "array", "items": { "type": "string" } },
+        "completedWords": { "type": "array", "items": { "type": "string" } },
+        "quizScores": { "type": "array", "items": { "type": "object" } },
+        "streak": { "type": "number" },
+        "lastActive": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId"]
+    },
+    "Admin": {
+      "title": "Admin",
+      "description": "Users with administrative privileges.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" }
+      },
+      "required": ["email"]
+    },
+    "Review": {
+      "title": "User Review",
+      "description": "A user's feedback and rating for the application.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "rating": { "type": "number" },
+        "comment": { "type": "string" },
+        "date": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rating", "comment", "date"]
+    }
+  },
+  "firestore": {
+    "/hangul_letters/{letterId}": { "schema": "HangulLetter", "description": "Collection of Hangul letters" },
+    "/words/{wordId}": { "schema": "Word", "description": "Collection of Korean words" },
+    "/quiz_questions/{questionId}": { "schema": "QuizQuestion", "description": "Collection of quiz questions" },
+    "/user_progress/{userId}": { "schema": "UserProgress", "description": "User learning progress" },
+    "/admins/{adminId}": { "schema": "Admin", "description": "Admin users list" },
+    "/reviews/{reviewId}": { "schema": "Review", "description": "Collection of user reviews" }
+  }
+}
